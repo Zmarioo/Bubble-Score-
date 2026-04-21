@@ -1,0 +1,324 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/*nome de atalho para as cores e fontes*/
+:root {
+    --oceano-escuro:  #050e2b;
+    --oceano-semi:    #0a1f5c;
+    --oceano-claro:   #0e3a8c;
+    --azul-bebe:      #00d4ff;
+    --azul-brilho:    #00d4ff88;
+    --branco:         #ffffff;
+    --placar-dourado: #ffe066;
+    --font-title:     'Fredoka One', cursive;
+    --font-body:      'Nunito', sans-serif;
+}
+
+html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: var(--font-body);
+    background: var(--oceano-escuro);
+    color: var(--branco);
+}
+
+/* Tela do jogo (começa escondida (JS controla via style)) */
+.tela {
+    position: fixed;
+    inset: 0;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+/* Tela inicial */
+#tela-inicial {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 70%, #0e3a8c 0%, #050e2b 70%);
+    overflow: hidden;
+}
+
+/* Bolhas de fundo */
+.tela-inical-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.deco-bolha {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15), rgba(0,212,255,0.05));
+    animation: deco-float linear infinite;
+    bottom: -200px;
+}
+
+.b1 { width: 80px;  height: 80px;  left: 10%; animation-duration: 8s;  animation-delay: 0s;   opacity: 0.6; }
+.b2 { width: 130px; height: 130px; left: 30%; animation-duration: 11s; animation-delay: 2s;   opacity: 0.4; }
+.b3 { width: 60px;  height: 60px;  left: 55%; animation-duration: 7s;  animation-delay: 1s;   opacity: 0.7; }
+.b4 { width: 100px; height: 100px; left: 75%; animation-duration: 9s;  animation-delay: 3.5s; opacity: 0.5; }
+.b5 { width: 50px;  height: 50px;  left: 88%; animation-duration: 6s;  animation-delay: 0.5s; opacity: 0.8; }
+
+@keyframes deco-float {
+    0%   { transform: translateY(0)        scale(1);   opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh)   scale(0.8); opacity: 0; }
+}
+
+/* Centraliza tudo */
+.tela-inicial-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.paragrafo {
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--azul-bebe);
+    opacity: 0.8;
+}
+
+.titulo {
+    font-family: var(--font-title);
+    font-size: clamp(3.5rem, 12vw, 7rem);
+    line-height: 0.95;
+    color: var(--branco);
+    text-shadow:
+        0 0 20px var(--azul-brilho),
+        0 0 60px var(--azul-brilho),
+        0 4px 0px rgba(0,0,0,0.4);
+    animation: pulse-titulo 3s ease-in-out infinite;
+}
+
+.titulo span {
+    color: var(--azul-bebe);
+}
+
+@keyframes pulse-titulo {
+    0%, 100% { text-shadow: 0 0 20px var(--azul-brilho), 0 0 60px var(--azul-brilho), 0 4px 0 rgba(0,0,0,0.4); }
+    50%       { text-shadow: 0 0 40px var(--azul-brilho), 0 0 100px var(--azul-brilho), 0 4px 0 rgba(0,0,0,0.4); }
+}
+
+.descrição {
+    font-size: 1.10rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+}
+
+.btn-jogar {
+    margin-top: 12px;
+    padding: 18px 56px;
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--oceano-escuro);
+    background: var(--azul-bebe);
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    box-shadow: 0 0 30px var(--azul-brilho), 0 6px 20px rgba(0,0,0,0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    letter-spacing: 1px;
+}
+
+.btn-jogar:hover {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 0 50px var(--azul-brilho), 0 10px 30px rgba(0,0,0,0.5);
+    background: #33dfff;
+}
+
+.btn-jogar:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Botão mute */
+.btn-mute {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(0,0,0,0.4);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+    z-index: 100;
+}
+
+.btn-mute:hover {
+    background: rgba(0, 212, 255, 0.2);
+}
+
+@keyframes pulse-mute {
+    0%, 100% { filter: invert(1) brightness(3) drop-shadow(0 0 6px #00d4ff); }
+    50%       { filter: invert(1) brightness(8) drop-shadow(0 0 20px #00d4ff); }
+}
+
+.btn-mute img {
+    width: 26px;
+    height: 26px;
+    filter: invert(1) brightness(3) drop-shadow(0 0 6px #00d4ff);
+    animation: pulse-mute 3s ease-in-out infinite;
+}
+
+/* segunda tela */
+#tela-de-jogo {
+    flex-direction: column;
+    background: radial-gradient(ellipse at 50% 100%, #0e3a8c 0%, #050e2b 60%);
+}
+
+/* HUD */
+.hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    background: transparent;
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+}
+
+.hud-logo {
+    font-family: var(--font-title);
+    font-size: 1.2rem;
+    color: var(--azul-bebe);
+}
+
+.hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.hud-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+}
+
+.hud-score {
+    font-family: var(--font-title);
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    color: var(--placar-dourado);
+    text-shadow: 0 0 20px rgba(255,224,102,0.7);
+    transition: transform 0.15s ease;
+    line-height: 1;
+}
+
+.hud-score.pop-anim {
+    transform: scale(1.35);
+}
+
+.btn-menu {
+    padding: 8px 20px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--azul-bebe);
+    background: transparent;
+    border: 1px solid var(--azul-bebe);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-menu:hover {
+    background: var(--azul-bebe);
+    color: var(--oceano-escuro);
+}
+
+/* ARENA */
+.game-arena {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+/* BOLHAS */
+.bubble {
+    position: absolute;
+    border-radius: 50%;
+    cursor: pointer;
+    user-select: none;
+    animation: rise linear forwards;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(0,212,255,0.25) 60%, rgba(0,40,120,0.1));
+    border: 2px solid rgba(0, 212, 255, 0.5);
+    box-shadow:
+        inset -4px -4px 10px rgba(0,0,0,0.15),
+        0 0 14px rgba(0, 212, 255, 0.25);
+    transition: transform 0.1s ease;
+}
+
+.bubble:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 24px rgba(0, 212, 255, 0.5), inset -4px -4px 10px rgba(0,0,0,0.15);
+}
+
+/* Brilho interno */
+.bubble::after {
+    content: '';
+    position: absolute;
+    top: 14%; left: 18%;
+    width: 35%; height: 22%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.45);
+    filter: blur(3px);
+    pointer-events: none;
+}
+
+@keyframes rise {
+    0%   { transform: translateY(0)      scale(1);    opacity: 0; }
+    5%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { transform: translateY(-105vh) scale(0.85); opacity: 0; }
+}
+
+/* TEXTO +1 FLUTUANTE */
+.pop-text {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--placar-dourado);
+    text-shadow: 0 0 10px rgba(255,224,102,0.8);
+    pointer-events: none;
+    animation: pop-up 0.7s ease-out forwards;
+    z-index: 50;
+}
+
+@keyframes pop-up {
+    0%   { transform: translateY(0)    scale(1);   opacity: 1; }
+    100% { transform: translateY(-60px) scale(1.3); opacity: 0; }
+}
+
+/* ANIMAÇÃO DE ESTOURO */
+.bubble-pop {
+    animation: pop-burst 0.25s ease-out forwards !important;
+    pointer-events: none;
+}
+ 
+@keyframes pop-burst {
+    0%   { transform: scale(1);   opacity: 1; }
+    50%  { transform: scale(1.4); opacity: 0.6; }
+    100% { transform: scale(1.8); opacity: 0; }
+}
